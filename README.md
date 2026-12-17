@@ -19,6 +19,19 @@ Exploratory data analysis (EDA) of the `bankmarketing.csv` dataset to understand
 - seaborn
 - matplotlib
 
+## Setup and Run
+
+1. Create and activate a Python virtual environment.
+2. Install the project dependencies:
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+3. Start JupyterLab from the repository root:
+   ```bash
+   jupyter lab
+   ```
+4. Open `Bank_Marketing_Inspection_test.ipynb` and run the cells in order. Keep `bankmarketing.csv` in the repository root so the notebook's relative file path resolves.
+
 ## Project Files
 - `Bank_Marketing_Inspection_test.ipynb` — Exploratory data analysis notebook
 - `bankmarketing.csv` — Bank marketing campaign dataset
