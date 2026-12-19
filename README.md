@@ -11,6 +11,16 @@ Exploratory data analysis (EDA) of the `bankmarketing.csv` dataset to understand
 - Data loading and initial inspection (`df.head()`, `df.info()`, `df.describe()`)
 - Target variable (`y`) distribution visualization with `seaborn.countplot`
 - Correlation matrix heatmap of numerical features with `seaborn.heatmap`
+- Reproducible dataset-quality checks for schema, missing values, duplicates, target labels and `unknown` categories
+
+Run the data-quality audit and its offline tests:
+
+```bash
+python inspect_data.py
+python -m unittest discover -s tests -v
+```
+
+The audit writes `outputs/data_quality.json`. It reports findings without silently changing the source CSV and exits with a non-zero status when the expected schema or target labels are invalid.
 
 ## Tools & Libraries
 - Python
@@ -35,6 +45,9 @@ Exploratory data analysis (EDA) of the `bankmarketing.csv` dataset to understand
 ## Project Files
 - `Bank_Marketing_Inspection_test.ipynb` — Exploratory data analysis notebook
 - `bankmarketing.csv` — Bank marketing campaign dataset
+- `inspect_data.py` — Reproducible CSV quality audit
+- `tests/test_inspect_data.py` — Offline tests using synthetic data
+- `outputs/data_quality.json` — Generated report (not committed)
 - `README.md` — Project documentation
 
 ## Author
