@@ -68,6 +68,13 @@ class DatasetQualityTests(unittest.TestCase):
         self.assertFalse(report["target_valid"])
         self.assertEqual(report["invalid_target_values"], ["maybe"])
 
+    def test_missing_target_values_make_target_invalid(self):
+        frame = self.make_frame()
+        frame.loc[0, "y"] = None
+        report = self.inspect_frame(frame)
+        self.assertFalse(report["target_valid"])
+        self.assertEqual(report["missing_target_values"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

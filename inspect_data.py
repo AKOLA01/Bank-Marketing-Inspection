@@ -31,8 +31,10 @@ def inspect_dataset(path: str | Path) -> dict[str, Any]:
     extra_columns = sorted(set(frame.columns) - set(EXPECTED_COLUMNS))
     target_counts: dict[str, int] = {}
     invalid_targets: list[str] = []
+    missing_target_values = 0
     if "y" in frame.columns:
         target = frame["y"].astype("string").str.strip().str.lower()
+        missing_target_values = int(target.isna().sum())
         target_counts = {
             str(label): int(count)
             for label, count in target.value_counts(dropna=False).items()
@@ -61,9 +63,14 @@ def inspect_dataset(path: str | Path) -> dict[str, Any]:
         "duplicate_rows": int(frame.duplicated().sum()),
         "target_distribution": target_counts,
         "invalid_target_values": invalid_targets,
+        "missing_target_values": missing_target_values,
         "unknown_category_counts": unknown_counts,
         "schema_valid": not missing_columns and not extra_columns,
-        "target_valid": "y" in frame.columns and not invalid_targets,
+        "target_valid": (
+            "y" in frame.columns
+            and missing_target_values == 0
+            and not invalid_targets
+        ),
     }
 
 
