@@ -76,5 +76,13 @@ class DatasetQualityTests(unittest.TestCase):
         self.assertEqual(report["missing_target_values"], 1)
 
 
+    def test_unknown_category_matching_is_case_and_whitespace_insensitive(self):
+        frame = self.make_frame()
+        frame.loc[0, "job"] = " UNKNOWN "
+        frame.loc[1, "job"] = "Unknown"
+        report = self.inspect_frame(frame)
+        self.assertEqual(report["unknown_category_counts"]["job"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
