@@ -24,6 +24,14 @@ def inspect_dataset(path: str | Path) -> dict[str, Any]:
 
     frame = pd.read_csv(csv_path)
     frame.columns = [str(column).strip() for column in frame.columns]
+    duplicate_columns = sorted(
+        set(frame.columns[frame.columns.duplicated(keep=False)].tolist())
+    )
+    if duplicate_columns:
+        names = ", ".join(repr(column) for column in duplicate_columns)
+        raise ValueError(
+            f"Duplicate column names after trimming whitespace: {names}"
+        )
     if frame.empty:
         raise ValueError("Dataset is empty.")
 
