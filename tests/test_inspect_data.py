@@ -75,13 +75,24 @@ class DatasetQualityTests(unittest.TestCase):
         self.assertFalse(report["target_valid"])
         self.assertEqual(report["missing_target_values"], 1)
 
-
     def test_unknown_category_matching_is_case_and_whitespace_insensitive(self):
         frame = self.make_frame()
         frame.loc[0, "job"] = " UNKNOWN "
         frame.loc[1, "job"] = "Unknown"
         report = self.inspect_frame(frame)
         self.assertEqual(report["unknown_category_counts"]["job"], 2)
+
+    def test_whitespace_normalized_duplicate_headers_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate_headers.csv"
+            pd.DataFrame(
+                [["admin", "unknown"]],
+                columns=["job", " job "],
+            ).to_csv(path, index=False)
+            with self.assertRaisesRegex(
+                ValueError, "Duplicate column names after trimming whitespace: 'job'"
+            ):
+                inspect_dataset(path)
 
 
 if __name__ == "__main__":
