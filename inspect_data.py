@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -16,12 +17,32 @@ EXPECTED_COLUMNS = [
 ]
 
 
+def _validate_csv_headers(csv_path: Path) -> None:
+    """Reject duplicate source headers before pandas can rename them."""
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as source:
+        try:
+            headers = next(csv.reader(source))
+        except StopIteration:
+            return
+
+    normalized = [str(column).strip() for column in headers]
+    duplicate_columns = sorted({
+        name for name in normalized if normalized.count(name) > 1
+    })
+    if duplicate_columns:
+        names = ", ".join(repr(column) for column in duplicate_columns)
+        raise ValueError(
+            f"Duplicate column names after trimming whitespace: {names}"
+        )
+
+
 def inspect_dataset(path: str | Path) -> dict[str, Any]:
     """Return schema, missingness, duplicate, target and category diagnostics."""
     csv_path = Path(path)
     if not csv_path.is_file():
         raise FileNotFoundError(f"Dataset not found: {csv_path}")
 
+    _validate_csv_headers(csv_path)
     frame = pd.read_csv(csv_path)
     frame.columns = [str(column).strip() for column in frame.columns]
     duplicate_columns = sorted(

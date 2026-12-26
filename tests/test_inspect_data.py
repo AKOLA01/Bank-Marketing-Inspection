@@ -85,14 +85,27 @@ class DatasetQualityTests(unittest.TestCase):
     def test_whitespace_normalized_duplicate_headers_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "duplicate_headers.csv"
-            pd.DataFrame(
-                [["admin", "unknown"]],
-                columns=["job", " job "],
-            ).to_csv(path, index=False)
+            path.write_text("job, job \nadmin,unknown\n", encoding="utf-8")
             with self.assertRaisesRegex(
                 ValueError, "Duplicate column names after trimming whitespace: 'job'"
             ):
                 inspect_dataset(path)
+
+    def test_exact_duplicate_source_headers_are_rejected_before_pandas_renames_them(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate_headers.csv"
+            path.write_text("job,job\nadmin,technician\n", encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError, "Duplicate column names after trimming whitespace: 'job'"
+            ):
+                inspect_dataset(path)
+
+    def test_utf8_bom_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bom.csv"
+            self.make_frame().to_csv(path, index=False, encoding="utf-8-sig")
+            report = inspect_dataset(path)
+            self.assertTrue(report["schema_valid"])
 
 
 if __name__ == "__main__":
