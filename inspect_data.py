@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from collections import Counter
 import json
 from pathlib import Path
 from typing import Any
@@ -26,9 +27,10 @@ def _validate_csv_headers(csv_path: Path) -> None:
             return
 
     normalized = [str(column).strip() for column in headers]
-    duplicate_columns = sorted({
-        name for name in normalized if normalized.count(name) > 1
-    })
+    header_counts = Counter(normalized)
+    duplicate_columns = sorted(
+        name for name, count in header_counts.items() if count > 1
+    )
     if duplicate_columns:
         names = ", ".join(repr(column) for column in duplicate_columns)
         raise ValueError(
